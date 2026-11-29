@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'selection_screen.dart';
 
@@ -12,10 +11,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primaryColor: Colors.red,
+        primaryColor: Color(0xFFC62828),
         scaffoldBackgroundColor: Colors.white,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.red,
+          seedColor: Color(0xFFC62828),
+          primary: Color(0xFFC62828),
         ),
       ),
       home: WelcomeScreen(),
@@ -35,7 +35,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
-//fluuter ko bola ka itna second ka bad ya visible karo
+
     Future.delayed(Duration(milliseconds: 100), () {
       setState(() {
         visible = true;
@@ -59,7 +59,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 child: Icon(
                   Icons.water_drop,
                   size: 100,
-                  color: Colors.red,
+                  color: Color(0xFFC62828),
                 ),
               ),
 
@@ -70,7 +70,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  color: Colors.red,
+                  color: Color(0xFFC62828),
                 ),
               ),
 
@@ -80,7 +80,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 "Donate Blood, Save Lives",
                 style: TextStyle(
                   fontSize: 17,
-                  color: Colors.grey,
+                  color: Color(0xFF263238),
                 ),
               ),
 
@@ -99,7 +99,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: Color(0xFFC62828),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

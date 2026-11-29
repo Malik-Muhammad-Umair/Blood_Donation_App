@@ -1,6 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:BloodDonation/register_screen.dart';
+
+import 'complete_profile.dart';
+import 'home.dart';
 
 void main() {
   runApp(LoginScreen());
@@ -9,8 +11,7 @@ void main() {
 class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-      return LoginForm();
-
+    return LoginForm();
   }
 }
 
@@ -30,101 +31,124 @@ class _LoginFormState extends State<LoginForm> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Login Screen"),
-          backgroundColor: Colors.red.shade100
+        backgroundColor: Color(0xFFC62828),
+        foregroundColor: Colors.white,
       ),
 
-      body: Padding(
-        padding: EdgeInsets.all(20),
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(20),
 
+          child: Form(
+            key: _formKey,
 
-        child: Form(
-          key: _formKey,
-
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _emailController,
-                decoration: InputDecoration(
-                  labelText: "Email",
-                  hintText: "Enter your email",
-                  prefixIcon: const Icon(Icons.email),
-                ),
-
-
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Email cannot be empty";
-                  }
-
-                  if (!value.contains("@")) {
-                    return "Enter a valid email";
-                  }
-
-                  return null;
-                },
-              ),
-
-              TextFormField(
-                controller: _passwordController,
-                decoration: InputDecoration(
-                    labelText: "Password",
-                    hintText: "Enter password",
-                    prefixIcon: Icon(Icons.lock)
-                ),
-
-                obscureText: true,//password hide
-
-                validator: (value) {
-                  if (value == null || value.length < 6) {
-                    return "Password must be at least 6 characters";
-                  }
-
-                  return null;
-                },
-              ),
-
-              SizedBox(height: 20),
-
-              ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {//current state null nahi
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Login Successful"),
-                      ),
-                    );
-                  }
-                },
-
-                child: Text("Login"),
-              ),
-              SizedBox(height: 15),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text("Does not have an account?"),
-
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => RegisterScreen(),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      "Regerter",
-                      style: TextStyle(
-                        color: Colors.red,
-                        fontWeight: FontWeight.bold,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextFormField(
+                  controller: _emailController,
+                  decoration: InputDecoration(
+                    labelText: "Email",
+                    hintText: "Enter your email",
+                    prefixIcon: const Icon(
+                      Icons.email,
+                      color: Color(0xFFC62828),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: Color(0xFFC62828),
                       ),
                     ),
                   ),
-                ],
-              ),
-            ],
+
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Email cannot be empty";
+                    }
+
+                    if (!value.contains("@")) {
+                      return "Enter a valid email";
+                    }
+
+                    return null;
+                  },
+                ),
+                SizedBox(height: 20),
+                TextFormField(
+                  controller: _passwordController,
+                  decoration: InputDecoration(
+                    labelText: "Password",
+                    hintText: "Enter password",
+                    prefixIcon: Icon(
+                      Icons.lock,
+                      color: Color(0xFFC62828),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: Color(0xFFC62828),
+                      ),
+                    ),
+                  ),
+
+                  obscureText: true,
+
+                  validator: (value) {
+                    if (value == null || value.length < 6) {
+                      return "Password must be at least 6 characters";
+                    }
+
+                    return null;
+                  },
+                ),
+
+                SizedBox(height: 20),
+
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFFC62828),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CompleteProfile(),
+                          ));
+                    }
+                  },
+
+                  child: Text("Login"),
+                ),
+
+                SizedBox(height: 15),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text("Does not have an account?"),
+
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RegisterScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        "Regester",
+                        style: TextStyle(
+                          color: Color(0xFFC62828),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
