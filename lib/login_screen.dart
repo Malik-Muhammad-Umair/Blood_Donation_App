@@ -110,7 +110,7 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => CompleteProfile(),
