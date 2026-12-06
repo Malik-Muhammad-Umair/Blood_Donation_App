@@ -1,43 +1,83 @@
+
 import 'package:flutter/material.dart';
-
-
 
 class Practice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SliverAppBar Demo',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      // title: 'SliverAppBar Demo3',
+      // theme: ThemeData(primarySwatch: Colors.blue),
       home: SliverExample(),
     );
   }
 }
 
-class SliverExample extends StatelessWidget {
+class SliverExample extends StatefulWidget {
+  @override
+  State<SliverExample> createState() => _SliverExampleState();
+}
+
+class _SliverExampleState extends State<SliverExample> {
+
+  bool isGrid = true;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: CustomScrollView(
-        slivers: [
+        slivers: <Widget>[
+
           SliverAppBar(
-            expandedHeight: 200,
             pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text("Sliver Demo"),
-              background: Image.network(
-                "https://picsum.photos/400/200",
-                fit: BoxFit.cover,
+            expandedHeight: 200.0,
+            // title: Text('SliverAppBar Demo1'),
+
+            actions: [
+              IconButton(
+                onPressed: () {
+                  setState(() {
+                    isGrid = !isGrid;
+                  });
+                },
+                icon: Icon(
+                  isGrid ? Icons.list : Icons.grid_view,
+                ),
               ),
+            ],
+
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text('Welcome Umair'),
             ),
           ),
-          SliverList(
+
+          isGrid ? SliverGrid(
             delegate: SliverChildBuilderDelegate(
-                  (context, index) => ListTile(
-                title: Text("Item #$index"),
-              ),
+                  (context, index) {
+                return Card(
+                  child: Center(
+                    child: Text('Item123 $index'),
+                  ),
+                );
+              },
+              childCount: 20,
+            ),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+            ),
+          )
+              : SliverList(
+            delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                return Card(
+                  child: ListTile(
+                    title: Text('Item $index'),
+                  ),
+                );
+              },
               childCount: 20,
             ),
           ),
+
         ],
       ),
     );
