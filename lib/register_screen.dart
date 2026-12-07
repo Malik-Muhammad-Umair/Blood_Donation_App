@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'auth/auth_service.dart';
 import 'login_screen.dart';
 
 void main() {
@@ -14,11 +15,13 @@ class RegisterScreen extends StatelessWidget {
 }
 
 class RegisterForm extends StatefulWidget {
+
   @override
   State<RegisterForm> createState() => _LoginFormState();
 }
 
 class _LoginFormState extends State<RegisterForm> {
+  final authService = AuthService();
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -131,13 +134,27 @@ class _LoginFormState extends State<RegisterForm> {
                     backgroundColor: Color(0xFFC62828),
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     if (_formKey.currentState!.validate()) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text("Register Successful"),
-                        ),
-                      );
+                      try {
+                        await authService.signUp(
+                          _nameController.text.trim(),
+                          _emailController.text.trim(),
+                          _passwordController.text,
+                        );
+
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => LoginScreen(),
+                          ),
+                        );
+
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.toString())),
+                        );
+                      }
                     }
                   },
 

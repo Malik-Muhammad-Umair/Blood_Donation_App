@@ -258,45 +258,72 @@ class Navigation_State extends State<Home> {
               physics: NeverScrollableScrollPhysics(),
               padding: EdgeInsets.all(10),
               children: [
-                ListTile(
-                  leading: Icon(Icons.search, color: Colors.red),
-                  title: Text("Find Donor"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => SearchDonor()),
-                    );
-                  },
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.red.shade200),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.search, color: Colors.red),
+                    title: Text("Find Donor"),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => SearchDonor()),
+                      );
+                    },
+                  ),
                 ),
-                ListTile(
-                  leading: Icon(Icons.volunteer_activism, color: Colors.red),
-                  title: Text("Request Blood"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => RequestBlood()),
-                    );
-                  },
+                SizedBox(height: 5),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.red.shade200),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.volunteer_activism, color: Colors.red),
+                    title: Text("Request Blood"),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => RequestBlood()),
+                      );
+                    },
+                  ),
                 ),
-                ListTile(
-                  leading: Icon(Icons.history, color: Colors.red),
-                  title: Text("My History"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => MyHistory()),
-                    );
-                  },
+                SizedBox(height: 5),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.red.shade200),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.history, color: Colors.red),
+                    title: Text("My History"),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => MyHistory()),
+                      );
+                    },
+                  ),
                 ),
-                ListTile(
-                  leading: Icon(Icons.bloodtype, color: Colors.red),
-                  title: Text("Blood Stock"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => BloodStock()),
-                    );
-                  },
+                SizedBox(height: 5),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.red.shade200),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.bloodtype, color: Colors.red),
+                    title: Text("Blood Stock"),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => BloodStock()),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -431,10 +458,9 @@ class Navigation_State extends State<Home> {
                 isGrid = !isGrid;
               });
             },
-            icon: Icon(
-              isGrid ? Icons.list : Icons.grid_view,
-            ),
-          ),
+      icon: Icon(
+        isGrid ? Icons.view_agenda_outlined : Icons.grid_view_rounded,
+      ),),
 
           IconButton(
             onPressed: () {},

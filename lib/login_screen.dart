@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:BloodDonation/register_screen.dart';
 
+import 'auth/auth_service.dart';
 import 'complete_profile.dart';
 import 'home.dart';
 
@@ -16,11 +17,13 @@ class LoginScreen extends StatelessWidget {
 }
 
 class LoginForm extends StatefulWidget {
+
   @override
   State<LoginForm> createState() => _LoginFormState();
 }
 
 class _LoginFormState extends State<LoginForm> {
+  final authService = AuthService();
   final _formKey = GlobalKey<FormState>();
 
   final _emailController = TextEditingController();
@@ -108,13 +111,26 @@ class _LoginFormState extends State<LoginForm> {
                     backgroundColor: Color(0xFFC62828),
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     if (_formKey.currentState!.validate()) {
-                      Navigator.pushReplacement(
+                      try {
+                        await authService.signIn(
+                          _emailController.text.trim(),
+                          _passwordController.text,
+                        );
+
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => CompleteProfile(),
-                          ));
+                          ),
+                        );
+
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.toString())),
+                        );
+                      }
                     }
                   },
 
