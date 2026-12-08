@@ -45,9 +45,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     super.initState();
 
     Future.delayed(Duration(milliseconds: 100), () {
-      setState(() {
-        visible = true;
-      });
+      if (mounted) {
+        setState(() {
+          visible = true;
+        });
+      }
     });
   }
 
@@ -62,16 +64,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             children: [
 
               AnimatedScale(
-                scale: 1.8,
+                scale: visible ? 1.0 : 0.8,
                 duration: Duration(seconds: 1),
-                child: Icon(
-                  Icons.water_drop,
-                  size: 100,
-                  color: Color(0xFFC62828),
+                child: Image.asset(
+                  'assets/images/blood_donation.jpg',
+                  height: 200,
+                  width: 250,
+                  fit: BoxFit.contain,
                 ),
               ),
 
-              SizedBox(height: 31),
+              SizedBox(height: 25),
 
               Text(
                 "Blood Donation",

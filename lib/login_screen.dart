@@ -112,28 +112,28 @@ class _LoginFormState extends State<LoginForm> {
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
-                    if (_formKey.currentState!.validate()) {
-                      try {
-                        await authService.signIn(
-                          _emailController.text.trim(),
-                          _passwordController.text,
-                        );
+                    // if (_formKey.currentState!.validate()) {
+                      // try {
+                        // await authService.signIn(
+                        //   _emailController.text.trim(),
+                        //   _passwordController.text,
+                        // );
 
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => CompleteProfile(),
+                            builder: (context) => Home(),
                           ),
                         );
 
-                      } catch (e) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(e.toString())),
-                        );
-                      }
+                      // } catch (e) {
+                      //   ScaffoldMessenger.of(context).showSnackBar(
+                      //     SnackBar(content: Text(e.toString())),
+                      //   );
+                      // }
                     }
-                  },
-
+                // },
+,
                   child: Text("Login"),
                 ),
 

@@ -1,85 +1,48 @@
 
+import 'dart:developer';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
-class Practice extends StatelessWidget {
+class practice  extends StatefulWidget {
+  const practice({super.key});
+
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      // title: 'SliverAppBar Demo3',
-      // theme: ThemeData(primarySwatch: Colors.blue),
-      home: SliverExample(),
-    );
+  State<practice> createState() => practicestate();
+}
+
+class practicestate extends State<practice> {
+  getcurrentlocation() async {
+    LocationPermission permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      log("Denied");
+      permission = await Geolocator.requestPermission();
+    }
+    else{
+      Position curentpsoition=await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      log("latitude =${curentpsoition.latitude.toString()}");
+      log("longitude =${curentpsoition.longitude.toString()}");
+    }
   }
-}
-
-class SliverExample extends StatefulWidget {
-  @override
-  State<SliverExample> createState() => _SliverExampleState();
-}
-
-class _SliverExampleState extends State<SliverExample> {
-
-  bool isGrid = true;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: <Widget>[
-
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 200.0,
-            // title: Text('SliverAppBar Demo1'),
-
-            actions: [
-              IconButton(
-                onPressed: () {
-                  setState(() {
-                    isGrid = !isGrid;
-                  });
-                },
-                icon: Icon(
-                  isGrid ? Icons.list : Icons.grid_view,
-                ),
-              ),
-            ],
-
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text('Welcome Umair'),
-            ),
-          ),
-
-          isGrid ? SliverGrid(
-            delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                return Card(
-                  child: Center(
-                    child: Text('Item123 $index'),
-                  ),
-                );
-              },
-              childCount: 20,
-            ),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-            ),
-          )
-              : SliverList(
-            delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                return Card(
-                  child: ListTile(
-                    title: Text('Item $index'),
-                  ),
-                );
-              },
-              childCount: 20,
-            ),
-          ),
-
-        ],
-      ),
+      appBar: AppBar(
+        title: Text("practice"),
+        backgroundColor: Color(0xFFC62828),
+        foregroundColor: Colors.white,
+        centerTitle: true,
+    ),
+          body: Center(
+        child: ElevatedButton(onPressed: (){
+          getcurrentlocation();
+        }, child: Text("Grap location")),
+    ),
     );
+
   }
 }

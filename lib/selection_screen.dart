@@ -1,3 +1,4 @@
+import 'package:BloodDonation/home.dart';
 import 'package:BloodDonation/practice.dart';
 import 'package:flutter/material.dart';
 import 'package:BloodDonation/register_screen.dart';
@@ -84,7 +85,7 @@ class SelectionScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => LoginScreen(),
+                      builder: (context) => Home(),
                     ),
                   );
                 },

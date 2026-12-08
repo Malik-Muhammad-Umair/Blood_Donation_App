@@ -17,10 +17,10 @@ class RegisterScreen extends StatelessWidget {
 class RegisterForm extends StatefulWidget {
 
   @override
-  State<RegisterForm> createState() => _LoginFormState();
+  State<RegisterForm> createState() => _RegisterFormState();
 }
 
-class _LoginFormState extends State<RegisterForm> {
+class _RegisterFormState extends State<RegisterForm> {
   final authService = AuthService();
   final _formKey = GlobalKey<FormState>();
 
