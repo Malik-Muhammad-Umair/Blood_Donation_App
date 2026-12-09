@@ -1,5 +1,11 @@
+
+import 'package:BloodDonation/service/complete_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../model/complete_profile.dart';
+// import '../service/complete_profile_service.dart';
 import 'home.dart';
 
 class CompleteProfile extends StatefulWidget {
@@ -15,6 +21,8 @@ class CompleteProfileState extends State<CompleteProfile> {
   final dobController = TextEditingController();
   final donationController = TextEditingController();
 
+  final CompleteProfileService profileService = CompleteProfileService();
+
   String? selectedBloodGroup;
 
   DateTime? dob;
@@ -22,7 +30,6 @@ class CompleteProfileState extends State<CompleteProfile> {
 
   Position? currentPosition;
   bool isGettingLocation = false;
-
   bool isLoading = false;
 
   final List<String> bloodGroups = [
@@ -61,7 +68,8 @@ class CompleteProfileState extends State<CompleteProfile> {
 
   Future<void> getCurrentLocation() async {
 
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    bool serviceEnabled =
+    await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -70,7 +78,8 @@ class CompleteProfileState extends State<CompleteProfile> {
       return;
     }
 
-    LocationPermission permission = await Geolocator.checkPermission();
+    LocationPermission permission =
+    await Geolocator.checkPermission();
 
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
@@ -102,6 +111,10 @@ class CompleteProfileState extends State<CompleteProfile> {
       setState(() {
         isGettingLocation = false;
       });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to get location')),
+      );
 
       debugPrint(e.toString());
     }
@@ -150,6 +163,7 @@ class CompleteProfileState extends State<CompleteProfile> {
     );
   }
 
+  // Save Profile to Supabase
   Future<void> saveProfile() async {
 
     if (!formKey.currentState!.validate()) {
@@ -158,18 +172,14 @@ class CompleteProfileState extends State<CompleteProfile> {
 
     if (selectedBloodGroup == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please select blood group'),
-        ),
+        SnackBar(content: Text('Please select blood group')),
       );
       return;
     }
 
     if (currentPosition == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please get your current location'),
-        ),
+        SnackBar(content: Text('Please get your current location')),
       );
       return;
     }
@@ -185,42 +195,75 @@ class CompleteProfileState extends State<CompleteProfile> {
       return;
     }
 
+    // Get Logged In User ID
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please login first')),
+      );
+      return;
+    }
+
     setState(() {
       isLoading = true;
     });
 
-    await Future.delayed(Duration(seconds: 1));
+    try {
 
-    if (!mounted) return;
+      // Create Model Object
+      final profile = CompleteProfileModel(
+        userId: user.id,
+        bloodGroup: selectedBloodGroup!,
+        phone: phoneController.text.trim(),
+        latitude: currentPosition!.latitude,
+        longitude: currentPosition!.longitude,
+        dob: dob!.toIso8601String().split('T')[0],
+        lastDonation: lastDonation == null
+            ? null
+            : lastDonation!.toIso8601String().split('T')[0],
+      );
 
-    setState(() {
-      isLoading = false;
-    });
+      // Call Service
+      await profileService.createProfile(profile);
 
-    final profileData = {
-      'blood_group': selectedBloodGroup,
-      'phone': phoneController.text,
-      'latitude': currentPosition!.latitude,
-      'longitude': currentPosition!.longitude,
-      'dob': dobController.text,
-      'last_donation': donationController.text,
-    };
+      if (!mounted) return;
 
-    debugPrint(profileData.toString());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Profile completed successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Profile completed successfully!'),
-        backgroundColor: Colors.green,
-      ),
-    );
+      // Navigate to Home
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => Home(),
+        ),
+      );
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Home(),
-      ),
-    );
+    } catch (e) {
+
+      debugPrint('Profile Error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save profile: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -306,7 +349,8 @@ class CompleteProfileState extends State<CompleteProfile> {
                       ),
                       onSelected: (value) {
                         setState(() {
-                          selectedBloodGroup = value ? group : null;
+                          selectedBloodGroup =
+                          value ? group : null;
                         });
                       },
                     );
@@ -429,7 +473,9 @@ class CompleteProfileState extends State<CompleteProfile> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                     ),
+
                     onPressed: isLoading ? null : saveProfile,
+
                     child: isLoading
                         ? CircularProgressIndicator(
                       color: Colors.white,

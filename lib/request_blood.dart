@@ -165,20 +165,6 @@ class RequestBloodState extends State<RequestBlood> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFFFFF5F5),
-
-      appBar: AppBar(
-        title: Text(
-          "Request Blood",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Color(0xFFC62726), // Red background
-        foregroundColor: Color(0xFF263238), // Dark blue-grey text/icon
-        elevation: 0,
-      ),
-
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
 
@@ -192,7 +178,7 @@ class RequestBloodState extends State<RequestBlood> {
               Text(
                 "Request Details",
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF263238),
                 ),

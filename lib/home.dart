@@ -1,610 +1,578 @@
 
-import 'package:BloodDonation/login_screen.dart';
-import 'package:BloodDonation/request_blood.dart';
-import 'package:BloodDonation/search_donor.dart';
-import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 
-import 'blood_stock.dart';
+import 'auth/auth_service.dart';
 import 'edit_profile.dart';
 import 'history.dart';
+import 'search_donor.dart';
+import 'request_blood.dart';
+// import 'profile_screen.dart';
+import 'login_screen.dart';
+// import '../service/auth_service.dart';
 
 class Home extends StatefulWidget {
+  const Home({super.key});
+
   @override
   State<Home> createState() => Navigation_State();
 }
 
 class Navigation_State extends State<Home> {
+
   int currentindex = 0;
-  bool isAvailable = true;
-  bool isGrid = true;
 
   final List<Map<String, dynamic>> urgentRequests = [
     {
-      "hospital": "PIMS Hospital",
-      "distance": "2.1 km",
-      "bloodGroup": "B+",
-      "units": "2 Units",
-      "status": "Urgent",
+      'hospital': 'PIMS Hospital',
+      'bloodGroup': 'B+',
+      'units': '2 Units',
+      'distance': '2.1 km',
+      'status': 'Urgent',
     },
     {
-      "hospital": "Holy Family Hospital",
-      "distance": "4.5 km",
-      "bloodGroup": "O+",
-      "units": "2 Units",
-      "status": "Urgent",
+      'hospital': 'Holy Family Hospital',
+      'bloodGroup': 'O+',
+      'units': '2 Units',
+      'distance': '4.5 km',
+      'status': 'Urgent',
     },
     {
-      "hospital": "Benazir Bhutto Hospital",
-      "distance": "3.2 km",
-      "bloodGroup": "A+",
-      "units": "1 Unit",
-      "status": "Urgent",
+      'hospital': 'Benazir Bhutto Hospital',
+      'bloodGroup': 'A+',
+      'units': '1 Unit',
+      'distance': '3.2 km',
+      'status': 'Urgent',
     },
     {
-      "hospital": "DHQ Hospital Rawalpindi",
-      "distance": "5.0 km",
-      "bloodGroup": "AB+",
-      "units": "3 Units",
-      "status": "Urgent",
+      'hospital': 'DHQ Hospital Rawalpindi',
+      'bloodGroup': 'AB+',
+      'units': '3 Units',
+      'distance': '5.1 km',
+      'status': 'Urgent',
     },
     {
-      "hospital": "Maryam Memorial Hospital",
-      "distance": "6.2 km",
-      "bloodGroup": "O-",
-      "units": "1 Unit",
-      "status": "Urgent",
+      'hospital': 'Maryam Memorial Hospital',
+      'bloodGroup': 'O-',
+      'units': '2 Units',
+      'distance': '6.2 km',
+      'status': 'Urgent',
     },
     {
-      "hospital": "AFIC Hospital",
-      "distance": "7.1 km",
-      "bloodGroup": "A-",
-      "units": "2 Units",
-      "status": "Urgent",
+      'hospital': 'AFIC Hospital',
+      'bloodGroup': 'B-',
+      'units': '1 Unit',
+      'distance': '7.0 km',
+      'status': 'Urgent',
     },
   ];
 
-  Widget buildHomePage() {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  // Drawer
+  Widget buildDrawer() {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          Padding(
-            padding: EdgeInsets.all(15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Hello, Ali",
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
 
-                SizedBox(height: 5),
+          SizedBox(height: 60),
 
-                Text(
-                  "Blood group: O+",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey,
-                  ),
-                ),
-
-                SizedBox(height: 15),
-
-                Container(
-                  padding: EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "I am available to donate",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-
-                            SizedBox(height: 3),
-
-                            Text(
-                              "Next eligible: Today",
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      Switch(
-                        value: isAvailable,
-                        activeThumbColor: Colors.green,
-                        onChanged: (value) {
-                          setState(() {
-                            isAvailable = value;
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          ListTile(
+            leading: Icon(
+              Icons.home,
+              color: Colors.red,
             ),
+            title: Text(
+              "Home",
+              style: TextStyle(
+                color: Color(0xFFC62828),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            onTap: () {
+              setState(() {
+                currentindex = 0;
+              });
+              Navigator.pop(context);
+            },
           ),
 
-          isGrid
-              ? GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.all(10),
-            crossAxisSpacing: 5,
-            mainAxisSpacing: 5,
-            childAspectRatio: 2.2,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SearchDonor(),
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Color(0xFFFFEEEE),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Color(0xFFFFCACA)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.search, color: Color(0xFFF44336)),
-                      SizedBox(width: 8),
-                      Text("Find Donor"),
-                    ],
-                  ),
-                ),
+          ListTile(
+            leading: Icon(
+              Icons.person,
+              color: Colors.red,
+            ),
+            title: Text(
+              "Profile",
+              style: TextStyle(
+                color: Color(0xFFC62828),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
+            ),
+            onTap: () {
+              Navigator.pop(context);
 
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => RequestBlood(),
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Color(0xFFFFEEEE),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Color(0xFFFFCACA)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.volunteer_activism,
-                        color: Color(0xFFF44336),
-                      ),
-                      SizedBox(width: 8),
-                      Text("Request Blood"),
-                    ],
-                  ),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProfileScreen(),
                 ),
-              ),
-
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MyHistory(),
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Color(0xFFFFEEEE),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Color(0xFFFFCACA)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.history, color: Color(0xFFF44336)),
-                      SizedBox(width: 8),
-                      Text("My History"),
-                    ],
-                  ),
-                ),
-              ),
-
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BloodStock(),
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Color(0xFFFFEEEE),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Color(0xFFFFCACA)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.bloodtype, color: Color(0xFFF44336)),
-                      SizedBox(width: 8),
-                      Text("Blood Stock"),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          )
-              : ListView(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.all(10),
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.red.shade200),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: ListTile(
-                  leading: Icon(Icons.search, color: Colors.red),
-                  title: Text("Find Donor"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => SearchDonor(),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              SizedBox(height: 5),
-
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.red.shade200),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: ListTile(
-                  leading: Icon(
-                    Icons.volunteer_activism,
-                    color: Colors.red,
-                  ),
-                  title: Text("Request Blood"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => RequestBlood(),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              SizedBox(height: 5),
-
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.red.shade200),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: ListTile(
-                  leading: Icon(Icons.history, color: Colors.red),
-                  title: Text("My History"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MyHistory(),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              SizedBox(height: 5),
-
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.red.shade200),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: ListTile(
-                  leading: Icon(Icons.bloodtype, color: Colors.red),
-                  title: Text("Blood Stock"),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => BloodStock(),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+              );
+            },
           ),
 
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            child: Column(
-              children: [
-                Text(
-                  "Urgent Request Near you",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                SizedBox(height: 10),
-
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: urgentRequests.length,
-                  itemBuilder: (context, index) {
-                    final request = urgentRequests[index];
-
-                    return Card(
-                      margin: EdgeInsets.only(bottom: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: Color(0xFFF44336),
-                              child: Text(
-                                request["bloodGroup"],
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-
-                            SizedBox(width: 10),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "${request["hospital"]} · ${request["distance"]}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-
-                                  SizedBox(height: 4),
-
-                                  Text(
-                                    "${request["units"]} - ${request["status"]}",
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            ElevatedButton(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text("Request Accepted"),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xFFF44336),
-                                foregroundColor: Colors.white,
-                                padding: EdgeInsets.symmetric(horizontal: 12),
-                                minimumSize: Size(0, 30),
-                              ),
-                              child: Text(
-                                "Accept",
-                                style: TextStyle(fontSize: 11),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
+          ListTile(
+            leading: Icon(
+              Icons.settings,
+              color: Colors.red,
             ),
+            title: Text(
+              "Setting",
+              style: TextStyle(
+                color: Color(0xFFC62828),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(context);
+            },
+          ),
+
+          Divider(),
+
+          ListTile(
+            leading: Icon(
+              Icons.logout,
+              color: Colors.red,
+            ),
+            title: Text(
+              "Logout",
+              style: TextStyle(
+                color: Color(0xFFC62828),
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            onTap: () async {
+              await AuthService().signOut();
+
+              if (!mounted) return;
+
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => LoginScreen(),
+                ),
+                    (route) => false,
+              );
+            },
           ),
         ],
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final List<Widget> screens = [
-      buildHomePage(),
-      SearchDonor(),
-      RequestBlood(),
-      ProfileScreen(),
-    ];
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          currentindex == 0
-              ? "Blood Donation"
-              : currentindex == 1
-              ? "Find Donor"
-              : currentindex == 2
-              ? "Request Blood"
-              : "Profile",
-        ),
-
-        backgroundColor: Color(0xFFC62828),
-        foregroundColor: Colors.white,
-
-        actions: [
-          if (currentindex == 0)
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  isGrid = !isGrid;
-                });
-              },
-              icon: Icon(
-                isGrid
-                    ? Icons.view_agenda_outlined
-                    : Icons.grid_view_rounded,
-              ),
+  // Promotional Banner
+  Widget buildBanner() {
+    return Container(
+      height: 155,
+      width: double.infinity,
+      padding: EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Color(0xFF171717),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Donate Blood,\nSave Lives',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Your small contribution can save someone\'s life.',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
-
-          IconButton(
-            onPressed: () {},
-            icon: Icon(Icons.notifications),
+          ),
+          Icon(
+            Icons.volunteer_activism,
+            color: Colors.white,
+            size: 85,
           ),
         ],
       ),
+    );
+  }
 
-      drawer: Drawer(
-        child: ListView(
+  // Search Donor
+  Widget buildSearchBar() {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          currentindex = 2;
+        });
+      },
+      child: Container(
+        height: 48,
+        padding: EdgeInsets.symmetric(horizontal: 15),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Row(
           children: [
-            SizedBox(height: 60),
-
-            ListTile(
-              leading: Icon(Icons.home, color: Colors.red),
-              title: Text(
-                "Home",
-                style: TextStyle(
-                  color: Color(0xFFC62828),
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+            Icon(Icons.search, color: Colors.grey),
+            SizedBox(width: 12),
+            Text(
+              'Find blood donor',
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 15,
               ),
-              onTap: () {
-                setState(() {
-                  currentindex = 0;
-                });
-                Navigator.pop(context);
-              },
             ),
-
-            ListTile(
-              leading: Icon(Icons.person, color: Colors.red),
-              title: Text(
-                "Profile",
-                style: TextStyle(
-                  color: Color(0xFFC62828),
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onTap: () {
-                setState(() {
-                  currentindex = 3;
-                });
-                Navigator.pop(context);
-              },
+            Spacer(),
+            Icon(
+              Icons.tune,
+              color: Color(0xFFC62828),
             ),
+          ],
+        ),
+      ),
+    );
+  }
 
-            ListTile(
-              leading: Icon(Icons.settings, color: Colors.red),
-              title: Text(
-                "Setting",
-                style: TextStyle(
-                  color: Color(0xFFC62828),
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+  // Blood Collection Tube Icon
+  Widget bloodTubeIcon() {
+    return SizedBox(
+      height: 75,
+      width: 70,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              height: 7,
+              width: 24,
+              decoration: BoxDecoration(
+                color: Color(0xFFC62828),
+                borderRadius: BorderRadius.circular(3),
               ),
-              onTap: () {
-                Navigator.pop(context);
-              },
             ),
-
-            Divider(),
-
-            ListTile(
-              leading: Icon(Icons.logout, color: Colors.red),
-              title: Text(
-                "Logout",
-                style: TextStyle(
+            Container(
+              height: 49,
+              width: 20,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(
                   color: Color(0xFFC62828),
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(10),
                 ),
               ),
-              onTap: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => LoginScreen(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Container(
+                    height: 24,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Color(0xFFC62828),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(8),
+                      ),
+                    ),
                   ),
-                      (route) => false,
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Urgent Request Card
+  Widget buildRequestCard(Map<String, dynamic> request) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 75,
+                width: 70,
+                decoration: BoxDecoration(
+                  color: Color(0xFFFFEBEE),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: bloodTubeIcon(),
+              ),
+
+              SizedBox(width: 14),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${request['bloodGroup']} (${request['units']})',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+
+                    SizedBox(height: 7),
+
+                    Text(
+                      request['hospital'],
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    SizedBox(height: 7),
+
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on,
+                          color: Colors.orange,
+                          size: 16,
+                        ),
+                        Text(
+                          request['distance'],
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              IconButton(
+                onPressed: () {},
+                icon: Icon(Icons.more_vert),
+              ),
+            ],
+          ),
+
+          Divider(),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton(
+                onPressed: () {},
+                child: Text(
+                  'Share',
+                  style: TextStyle(
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+
+              Text(
+                request['status'],
+                style: TextStyle(
+                  color: Color(0xFFC62828),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              ElevatedButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Request accepted successfully',
+                      ),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFFC62828),
+                  foregroundColor: Colors.white,
+                ),
+                child: Text('Accept'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Home Screen
+  Widget buildHome() {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            Text(
+              'Hello, Ali',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF263238),
+              ),
+            ),
+
+            SizedBox(height: 5),
+
+            Text(
+              'Blood group: O+',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey,
+              ),
+            ),
+
+            SizedBox(height: 20),
+
+            buildSearchBar(),
+
+            SizedBox(height: 20),
+
+            buildBanner(),
+
+            SizedBox(height: 25),
+
+            Text(
+              'Urgent Requests Near You',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            SizedBox(height: 15),
+
+            ListView.builder(
+              itemCount: urgentRequests.length,
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) {
+                return buildRequestCard(
+                  urgentRequests[index],
                 );
               },
             ),
           ],
         ),
       ),
+    );
+  }
 
-      body: screens[currentindex],
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
 
+      // AppBar
+      appBar: AppBar(
+        backgroundColor: Color(0xFFC62828),
+        foregroundColor: Colors.white,
+        title: Text(
+          'Blood Donation',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: Icon(Icons.notifications_none),
+          ),
+        ],
+      ),
+
+      // Drawer
+      drawer: buildDrawer(),
+
+      // Body Navigation
+      body: currentindex == 0
+          ? buildHome()
+          : currentindex == 1
+          ? RequestBlood()
+          : currentindex == 2
+          ? SearchDonor()
+          : MyHistory(),
+
+      // Curved Bottom Navigation
       bottomNavigationBar: CurvedNavigationBar(
         index: currentindex,
-        backgroundColor: Color(0xFFF8F9FA),
+        height: 60,
         color: Color(0xFFC62828),
-        buttonBackgroundColor: Color(0xFFEF5350),
-        height: 70,
+        buttonBackgroundColor: Color(0xFFF44336),
+        backgroundColor: Colors.white,
+        animationDuration: Duration(milliseconds: 300),
+
+        items: [
+          Icon(
+            Icons.volunteer_activism,
+            color: Colors.white,
+            size: 26,
+          ),
+          Icon(
+            Icons.add_circle_outline,
+            color: Colors.white,
+            size: 29,
+          ),
+          Icon(
+            Icons.search,
+            color: Colors.white,
+            size: 27,
+          ),
+          Icon(
+            Icons.history,
+            color: Colors.white,
+            size: 27,
+          ),
+        ],
 
         onTap: (index) {
           setState(() {
             currentindex = index;
           });
         },
-
-        items: [
-          Icon(Icons.home, color: Colors.white),
-          Icon(Icons.search, color: Colors.white),
-          Icon(Icons.add_circle_outline, color: Colors.white),
-          Icon(Icons.person, color: Colors.white),
-        ],
       ),
     );
   }

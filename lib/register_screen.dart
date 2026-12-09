@@ -1,3 +1,4 @@
+import 'package:BloodDonation/complete_profile.dart';
 import 'package:flutter/material.dart';
 
 import 'auth/auth_service.dart';
@@ -146,9 +147,10 @@ class _RegisterFormState extends State<RegisterForm> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => LoginScreen(),
+                            builder: (context) => CompleteProfile(),
                           ),
                         );
+
 
                       } catch (e) {
                         ScaffoldMessenger.of(context).showSnackBar(

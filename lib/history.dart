@@ -228,11 +228,10 @@ class MyHistoryState extends State<MyHistory>
           "My Requests",
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: 22,
           ),
         ),
-        backgroundColor: Color(0xFFFFCDD2),
-        foregroundColor: Color(0xFF263238),
+
         automaticallyImplyLeading: true,
 
         bottom: TabBar(
