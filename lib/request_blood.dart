@@ -1,5 +1,11 @@
 
+import 'package:BloodDonation/service/request_blood.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart' as geo;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'model/request_blood.dart';
+import 'home.dart';
 
 class RequestBlood extends StatefulWidget {
   const RequestBlood({super.key});
@@ -18,9 +24,15 @@ class RequestBloodState extends State<RequestBlood> {
   final cityController = TextEditingController();
   final noteController = TextEditingController();
 
+  final RequestBloodService requestService = RequestBloodService();
+
+  final geo.Geocoding geocoding = geo.Geocoding();
+
   String? selectedBloodGroup;
   String selectedUrgency = 'Normal';
   DateTime? selectedDate;
+
+  bool isLoading = false;
 
   final List<String> bloodGroups = [
     'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'
@@ -29,7 +41,7 @@ class RequestBloodState extends State<RequestBlood> {
   Future<void> selectDate() async {
     DateTime? date = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime(2030),
       builder: (context, child) {
@@ -46,6 +58,8 @@ class RequestBloodState extends State<RequestBlood> {
         );
       },
     );
+
+    if (!mounted) return;
 
     if (date != null) {
       setState(() {
@@ -115,39 +129,102 @@ class RequestBloodState extends State<RequestBlood> {
     );
   }
 
-  void postRequest() {
-    if (_formKey.currentState!.validate()) {
+  Future<void> postRequest() async {
 
-      if (selectedBloodGroup == null || selectedDate == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Please select blood group and required date'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (selectedBloodGroup == null || selectedDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please select blood group and required date'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please login first')),
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+
+      List<geo.Location> locations =
+      await geocoding.locationFromAddress(
+        cityController.text.trim(),
+      );
+
+      if (locations.isEmpty) {
+        throw Exception('Location not found. Please enter a valid address.');
       }
+
+      double latitude = locations.first.latitude;
+      double longitude = locations.first.longitude;
+
+      final request = RequestBloodModel(
+        userId: user.id,
+        patientName: patientController.text.trim(),
+        bloodGroup: selectedBloodGroup!,
+        units: double.parse(unitsController.text.trim()),
+        hospital: hospitalController.text.trim(),
+        location: cityController.text.trim(),
+        latitude: latitude,
+        longitude: longitude,
+        urgency: selectedUrgency,
+        requiredDate: selectedDate!,
+        note: noteController.text.trim().isEmpty
+            ? null
+            : noteController.text.trim(),
+      );
+
+      await requestService.createRequest(request);
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Blood request posted successfully'),
+          content: Text('Blood request posted successfully - Pending'),
           backgroundColor: Colors.green,
         ),
       );
 
-      _formKey.currentState!.reset();
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => Home(),
+        ),
+      );
 
-      patientController.clear();
-      unitsController.clear();
-      hospitalController.clear();
-      cityController.clear();
-      noteController.clear();
+    } catch (e) {
 
-      setState(() {
-        selectedBloodGroup = null;
-        selectedUrgency = 'Normal';
-        selectedDate = null;
-      });
+      debugPrint('Request Blood Error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to post request: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -163,8 +240,10 @@ class RequestBloodState extends State<RequestBlood> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: Color(0xFFFFF5F5),
+
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
 
@@ -227,6 +306,12 @@ class RequestBloodState extends State<RequestBlood> {
                     child: Text(group),
                   );
                 }).toList(),
+                validator: (value) {
+                  if (value == null) {
+                    return 'Please select blood group';
+                  }
+                  return null;
+                },
                 onChanged: (value) {
                   setState(() {
                     selectedBloodGroup = value;
@@ -246,7 +331,7 @@ class RequestBloodState extends State<RequestBlood> {
                     return 'Please enter units needed';
                   }
 
-                  int? units = int.tryParse(value);
+                  double? units = double.tryParse(value.trim());
 
                   if (units == null || units <= 0) {
                     return 'Enter a valid number of units';
@@ -371,8 +456,19 @@ class RequestBloodState extends State<RequestBlood> {
                         borderRadius: BorderRadius.circular(25),
                       ),
                     ),
-                    onPressed: postRequest,
-                    child: Text(
+
+                    onPressed: isLoading ? null : postRequest,
+
+                    child: isLoading
+                        ? SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                        : Text(
                       "Post Request",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -384,6 +480,7 @@ class RequestBloodState extends State<RequestBlood> {
               ),
 
               SizedBox(height: 15),
+
             ],
           ),
         ),

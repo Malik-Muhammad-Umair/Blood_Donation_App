@@ -1,11 +1,10 @@
 
 import 'package:BloodDonation/service/complete_profile.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart' as geo;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../model/complete_profile.dart';
-// import '../service/complete_profile_service.dart';
+import 'model/complete_profile.dart';
 import 'home.dart';
 
 class CompleteProfile extends StatefulWidget {
@@ -18,18 +17,19 @@ class CompleteProfileState extends State<CompleteProfile> {
   final formKey = GlobalKey<FormState>();
 
   final phoneController = TextEditingController();
+  final locationController = TextEditingController();
   final dobController = TextEditingController();
   final donationController = TextEditingController();
 
   final CompleteProfileService profileService = CompleteProfileService();
+
+  final geo.Geocoding geocoding = geo.Geocoding();
 
   String? selectedBloodGroup;
 
   DateTime? dob;
   DateTime? lastDonation;
 
-  Position? currentPosition;
-  bool isGettingLocation = false;
   bool isLoading = false;
 
   final List<String> bloodGroups = [
@@ -63,60 +63,6 @@ class CompleteProfileState extends State<CompleteProfile> {
           donationController.text = formatDate(pickedDate);
         }
       });
-    }
-  }
-
-  Future<void> getCurrentLocation() async {
-
-    bool serviceEnabled =
-    await Geolocator.isLocationServiceEnabled();
-
-    if (!serviceEnabled) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enable location services')),
-      );
-      return;
-    }
-
-    LocationPermission permission =
-    await Geolocator.checkPermission();
-
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Location permission denied')),
-      );
-      return;
-    }
-
-    setState(() {
-      isGettingLocation = true;
-    });
-
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      setState(() {
-        currentPosition = position;
-        isGettingLocation = false;
-      });
-
-    } catch (e) {
-      setState(() {
-        isGettingLocation = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to get location')),
-      );
-
-      debugPrint(e.toString());
     }
   }
 
@@ -172,14 +118,9 @@ class CompleteProfileState extends State<CompleteProfile> {
 
     if (selectedBloodGroup == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please select blood group')),
-      );
-      return;
-    }
-
-    if (currentPosition == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please get your current location')),
+        SnackBar(
+          content: Text('Please select blood group'),
+        ),
       );
       return;
     }
@@ -200,7 +141,9 @@ class CompleteProfileState extends State<CompleteProfile> {
 
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please login first')),
+        SnackBar(
+          content: Text('Please login first'),
+        ),
       );
       return;
     }
@@ -211,13 +154,29 @@ class CompleteProfileState extends State<CompleteProfile> {
 
     try {
 
+      // Convert Entered Location into Coordinates
+      List<geo.Location> locations =
+      await geocoding.locationFromAddress(
+        locationController.text.trim(),
+      );
+
+      if (locations.isEmpty) {
+        throw Exception(
+          'Location not found. Please enter a valid location.',
+        );
+      }
+
+      double latitude = locations.first.latitude;
+      double longitude = locations.first.longitude;
+
       // Create Model Object
       final profile = CompleteProfileModel(
         userId: user.id,
         bloodGroup: selectedBloodGroup!,
         phone: phoneController.text.trim(),
-        latitude: currentPosition!.latitude,
-        longitude: currentPosition!.longitude,
+        location: locationController.text.trim(),
+        latitude: latitude,
+        longitude: longitude,
         dob: dob!.toIso8601String().split('T')[0],
         lastDonation: lastDonation == null
             ? null
@@ -269,6 +228,7 @@ class CompleteProfileState extends State<CompleteProfile> {
   @override
   void dispose() {
     phoneController.dispose();
+    locationController.dispose();
     dobController.dispose();
     donationController.dispose();
     super.dispose();
@@ -382,63 +342,26 @@ class CompleteProfileState extends State<CompleteProfile> {
                   },
                 ),
 
-                SizedBox(height: 20),
+                sectionTitle('Location'),
 
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(10),
+                TextFormField(
+                  controller: locationController,
+                  keyboardType: TextInputType.streetAddress,
+                  decoration: InputDecoration(
+                    labelText: 'Enter Your Location',
+                    hintText: 'G-10 Markaz, Islamabad',
+                    prefixIcon: Icon(
+                      Icons.location_on,
+                      color: Color(0xFFC62828),
+                    ),
+                    border: OutlineInputBorder(),
                   ),
-                  child: Column(
-                    children: [
-
-                      Icon(
-                        Icons.location_on,
-                        size: 35,
-                        color: Color(0xFFC62828),
-                      ),
-
-                      SizedBox(height: 10),
-
-                      Text(
-                        currentPosition == null
-                            ? 'Location not selected'
-                            : 'Location fetched successfully',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      SizedBox(height: 10),
-
-                      if (currentPosition != null)
-                        Text(
-                          'Latitude: ${currentPosition!.latitude}\n'
-                              'Longitude: ${currentPosition!.longitude}',
-                          textAlign: TextAlign.center,
-                        ),
-
-                      SizedBox(height: 12),
-
-                      ElevatedButton.icon(
-                        onPressed: isGettingLocation
-                            ? null
-                            : getCurrentLocation,
-                        icon: Icon(Icons.my_location),
-                        label: Text(
-                          isGettingLocation
-                              ? 'Getting Location...'
-                              : 'Get Current Location',
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFFC62828),
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter your location';
+                    }
+                    return null;
+                  },
                 ),
 
                 SizedBox(height: 20),
