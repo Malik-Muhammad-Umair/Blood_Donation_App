@@ -1,7 +1,7 @@
-
 class RequestBloodModel {
   String userId;
   String patientName;
+  String phone;
   String bloodGroup;
   double units;
   String hospital;
@@ -16,6 +16,7 @@ class RequestBloodModel {
   RequestBloodModel({
     required this.userId,
     required this.patientName,
+    required this.phone,
     required this.bloodGroup,
     required this.units,
     required this.hospital,
@@ -28,11 +29,11 @@ class RequestBloodModel {
     this.status = 'Pending',
   });
 
-  // Model to Map
   Map<String, dynamic> toMap() {
     return {
       'user_id': userId,
       'patient_name': patientName,
+      'phone': phone,
       'blood_group': bloodGroup,
       'units': units,
       'hospital': hospital,
@@ -46,21 +47,24 @@ class RequestBloodModel {
     };
   }
 
-  // Map to Model
   factory RequestBloodModel.fromMap(Map<String, dynamic> map) {
     return RequestBloodModel(
-      userId: map['user_id'] as String,
-      patientName: map['patient_name'] as String,
-      bloodGroup: map['blood_group'] as String,
-      units: (map['units'] as num).toDouble(),
-      hospital: map['hospital'] as String,
-      location: map['location'] as String,
-      latitude: (map['latitude'] as num).toDouble(),
-      longitude: (map['longitude'] as num).toDouble(),
-      urgency: map['urgency'] as String?,
-      requiredDate: DateTime.parse(map['required_date'] as String),
-      note: map['note'] as String?,
-      status: map['status'] as String? ?? 'Pending',
+      userId: map['user_id']?.toString() ?? '',
+      patientName: map['patient_name']?.toString() ?? '',
+      phone: map['phone']?.toString() ?? '',
+      bloodGroup: map['blood_group']?.toString() ?? '',
+      units: double.tryParse(map['units'].toString()) ?? 0.0,
+      hospital: map['hospital']?.toString() ?? '',
+      location: map['location']?.toString() ?? '',
+      latitude: double.tryParse(map['latitude'].toString()) ?? 0.0,
+      longitude: double.tryParse(map['longitude'].toString()) ?? 0.0,
+      urgency: map['urgency']?.toString(),
+      requiredDate: DateTime.tryParse(
+        map['required_date']?.toString() ?? '',
+      ) ??
+          DateTime.now(),
+      note: map['note']?.toString(),
+      status: map['status']?.toString() ?? 'Pending',
     );
   }
 }
